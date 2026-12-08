@@ -2,11 +2,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .database import Base, engine
-from . import models
 from .routers import tasks
-
-Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Task Manager API")
 
@@ -17,7 +13,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(tasks.router)
+app.include_router(tasks.router, prefix="/api")
 
 
 @app.get("/health")
@@ -28,4 +24,5 @@ def health():
 @app.get("/")
 def home():
     return {"message": "Task Manager API is running"}
+
 

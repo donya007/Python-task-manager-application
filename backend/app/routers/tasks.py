@@ -1,16 +1,20 @@
 
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from ..database import get_db
-from ..models import Task
-from ..schemas import TaskCreate, TaskResponse
+from app.database import get_db
+from app.models import Task
+from app.schemas import TaskCreate, TaskResponse
 
-router = APIRouter(prefix="/api/tasks", tags=["Tasks"])
+router = APIRouter(prefix="/tasks", tags=["tasks"])
+
+DBSession = Annotated[Session, Depends(get_db)]
 
 
 @router.post("/", response_model=TaskResponse, status_code=201)
-def create_task(task: TaskCreate, db: Session = Depends(get_db)):
+def create_task(task: TaskCreate, db: DBSession):
     new_task = Task(**task.model_dump())
     db.add(new_task)
     db.commit()
@@ -19,16 +23,12 @@ def create_task(task: TaskCreate, db: Session = Depends(get_db)):
 
 
 @router.get("/", response_model=list[TaskResponse])
-def get_tasks(db: Session = Depends(get_db)):
+def get_tasks(db: DBSession):
     return db.query(Task).order_by(Task.id.desc()).all()
 
 
-@router.put("/{task_id}", response_model=TaskResponse)
-def update_task(
-    task_id: int,
-    completed: bool,
-    db: Session = Depends(get_db)
-):
+@router.put("/{task_id}")
+def update_task(task_id: int, completed: bool, db: DBSession):
     task = db.query(Task).filter(Task.id == task_id).first()
 
     if not task:
@@ -41,7 +41,7 @@ def update_task(
 
 
 @router.delete("/{task_id}")
-def delete_task(task_id: int, db: Session = Depends(get_db)):
+def delete_task(task_id: int, db: DBSession):
     task = db.query(Task).filter(Task.id == task_id).first()
 
     if not task:
@@ -49,7 +49,6 @@ def delete_task(task_id: int, db: Session = Depends(get_db)):
 
     db.delete(task)
     db.commit()
-
     return {"message": "Task deleted successfully"}
 
 

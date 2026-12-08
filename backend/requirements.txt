@@ -11,3 +11,15 @@ ruff
 
 
 
+fastapi
+uvicorn[standard]
+sqlalchemy
+psycopg[binary]
+pydantic
+python-dotenv
+pytest
+pytest-cov
+httpx
+ruff
+bandit
+pip-audit
