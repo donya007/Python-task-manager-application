@@ -2,17 +2,24 @@
 import os
 
 import pytest
+from dotenv import load_dotenv
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
+BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+load_dotenv(os.path.join(BACKEND_DIR, ".env"))
+
 from app.database import Base, get_db
 from app.main import app
 
-TEST_DATABASE_URL = os.getenv(
-    "TEST_DATABASE_URL",
-    "postgresql+psycopg://testuser:test_dev_password@localhost:5433/taskmanager_test",
-)
+TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL")
+
+if not TEST_DATABASE_URL:
+    raise RuntimeError("TEST_DATABASE_URL is not configured")
+
+if TEST_DATABASE_URL == os.getenv("DATABASE_URL"):
+    raise RuntimeError("Test database must be separate from development database")
 
 test_engine = create_engine(TEST_DATABASE_URL, pool_pre_ping=True)
 
@@ -34,7 +41,6 @@ def prepare_test_database():
 def db_session():
     connection = test_engine.connect()
     transaction = connection.begin()
-
     session = TestingSessionLocal(bind=connection)
 
     try:
@@ -56,6 +62,4 @@ def client(db_session):
         yield test_client
 
     app.dependency_overrides.clear()
-
-
 
