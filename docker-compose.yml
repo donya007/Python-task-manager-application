@@ -18,7 +18,25 @@ services:
       timeout: 5s
       retries: 5
 
+  postgres-test:
+    image: postgres:17
+    container_name: taskmanager-test-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: taskmanager_test
+      POSTGRES_USER: testuser
+      POSTGRES_PASSWORD: test_dev_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_test_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U testuser -d taskmanager_test"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
 volumes:
   postgres_data:
-
+  postgres_test_data:
 
