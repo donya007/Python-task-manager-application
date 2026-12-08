@@ -1,0 +1,38 @@
+
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f4f8;
+    margin: 0;
+    padding: 40px;
+}
+
+.container {
+    max-width: 650px;
+    margin: auto;
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+}
+
+input {
+    padding: 12px;
+    margin: 5px;
+}
+
+button {
+    padding: 12px;
+    cursor: pointer;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 5px;
+}
+
+li {
+    padding: 12px;
+    margin: 8px 0;
+    background: #f2f4f8;
+}
+
+
